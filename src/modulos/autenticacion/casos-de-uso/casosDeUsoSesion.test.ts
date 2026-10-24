@@ -15,6 +15,7 @@ const repositorio = (parcial: Partial<RepositorioAutenticacion>): RepositorioAut
   obtenerUsuarioActual: vi.fn(),
   cerrarSesion: vi.fn(async () => undefined),
   cambiarContrasena: vi.fn(),
+  refrescarSesion: vi.fn(),
   solicitarCodigoRecuperacion: vi.fn(),
   verificarCodigoRecuperacion: vi.fn(),
   restablecerContrasena: vi.fn(),

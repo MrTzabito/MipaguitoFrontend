@@ -12,6 +12,7 @@ function repositorioFalso(): TrabajadoresRepositorio {
   return {
     obtenerEquipo: vi.fn(),
     agregar: vi.fn(async (d) => ({ ...d, id: "nuevo", activo: true })),
+    cambiarContrasena: vi.fn(async () => undefined),
     actualizar: vi.fn(async (id, d) => ({ ...d, id, activo: true })),
     cambiarEstado: vi.fn(async (id, activo) => ({ ...trabajador(id, activo) })),
   };
