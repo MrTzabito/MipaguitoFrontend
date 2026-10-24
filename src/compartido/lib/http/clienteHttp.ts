@@ -17,6 +17,12 @@ let opciones: OpcionesCliente = {
 let refrescandoToken = false;
 let promesaRefrescoPendiente: Promise<string | null> | null = null;
 
+type ConfigConReintento = { url?: string; headers: Record<string, string>; _reintentoTrasRefresco?: boolean };
+
+function esSolicitudDeRefresh(config?: ConfigConReintento) {
+  return config?.url?.replace(/\?.*$/, "").endsWith("/auth/refresh") ?? false;
+}
+
 /**
  * La autenticación se inyecta desde la capa `aplicacion/` para que
  * `compartido` no dependa del módulo de autenticación.
@@ -42,9 +48,11 @@ clienteHttp.interceptors.response.use(
   (respuesta) => respuesta,
   async (error: unknown) => {
     const errorApi = aErrorApi(error);
+    const config = (error as { config?: ConfigConReintento }).config;
+    const puedeRefrescar = !esSolicitudDeRefresh(config) && !config?._reintentoTrasRefresco;
 
     // Solo intentar refrescar en 401 si hay sesión activa
-    if (errorApi.codigo === "no_autorizado" && opciones.obtenerToken()) {
+    if (errorApi.codigo === "no_autorizado" && puedeRefrescar && opciones.obtenerToken()) {
       try {
         // Evitar múltiples refrescos simultáneos
         if (!refrescandoToken) {
@@ -55,9 +63,11 @@ clienteHttp.interceptors.response.use(
 
             if (nuevoToken) {
               // Reintentar la petición original con el nuevo token
-              const config = (error as any).config;
-              config.headers.Authorization = `Bearer ${nuevoToken}`;
-              return clienteHttp.request(config);
+              if (config) {
+                config._reintentoTrasRefresco = true;
+                config.headers.Authorization = `Bearer ${nuevoToken}`;
+                return clienteHttp.request(config);
+              }
             }
           } finally {
             refrescandoToken = false;
@@ -66,8 +76,8 @@ clienteHttp.interceptors.response.use(
         } else if (promesaRefrescoPendiente) {
           // Esperar a que termine el refresco en curso
           const nuevoToken = await promesaRefrescoPendiente;
-          if (nuevoToken) {
-            const config = (error as any).config;
+          if (nuevoToken && config) {
+            config._reintentoTrasRefresco = true;
             config.headers.Authorization = `Bearer ${nuevoToken}`;
             return clienteHttp.request(config);
           }

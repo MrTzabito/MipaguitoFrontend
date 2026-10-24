@@ -1,7 +1,10 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router";
+import { http } from "msw";
 import { describe, expect, it } from "vitest";
+import { servidor } from "@/pruebas/servidor";
+import { api, error } from "@/simulador/servidor";
 import { PaginaInicioSesion } from "@/modulos/autenticacion";
 import { PaginaValidarPago } from "@/modulos/validacion-pagos";
 import { ProveedoresApp } from "../proveedores/ProveedoresApp";
@@ -59,5 +62,14 @@ describe("flujo de inicio de sesión (contra el backend simulado)", () => {
     const router = montar("/admin");
     expect(await screen.findByRole("heading", { name: "Validar pago" })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe("/trabajador");
+  });
+  it("redirects to login when the stored token is expired", async () => {
+    localStorage.setItem("mp.token", "token-vencido");
+    servidor.use(http.post(api("/auth/refresh"), () => error(401, "Sesion terminada.")));
+
+    montar("/trabajador");
+
+    expect(await screen.findByRole("heading", { name: "Hola de nuevo" })).toBeInTheDocument();
+    expect(localStorage.getItem("mp.token")).toBeNull();
   });
 });
