@@ -4,6 +4,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { useNavigate, useParams } from "react-router";
 import { describirCupo, planesDisponibles, usePlanes } from "@/modulos/planes";
 import { EstadoError, EncabezadoPagina, EsqueletoDato } from "@/compartido/componentes";
+import { DISTRITOS } from "@/compartido/constantes/distritos";
 import { RUBROS } from "@/compartido/constantes/rubros";
 import { rutas } from "@/compartido/constantes/rutas";
 import { useVolver } from "@/compartido/hooks";
@@ -83,7 +84,10 @@ function FormularioNegocio({ negocio }: { negocio?: ResumenNegocio }) {
           <Selector id="tf-r" {...register("rubro")}>{RUBROS.map((r) => <option key={r}>{r}</option>)}</Selector>
         </Campo>
         <Campo label="Distrito" htmlFor="tf-d" error={errors.distrito?.message}>
-          <Entrada id="tf-d" placeholder="Ej. San Juan de Lurigancho" aria-invalid={!!errors.distrito} {...register("distrito")} />
+          <Selector id="tf-d" aria-invalid={!!errors.distrito} {...register("distrito")}>
+            <option value="">Selecciona un distrito</option>
+            {DISTRITOS.map((d) => <option key={d} value={d}>{d}</option>)}
+          </Selector>
         </Campo>
         <Campo label="RUC" htmlFor="tf-ruc" error={errors.ruc?.message}>
           <Entrada
