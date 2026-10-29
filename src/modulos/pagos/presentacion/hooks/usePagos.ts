@@ -33,8 +33,10 @@ export const usePagosDeHoy = () => usePagos(CONSULTA_HOY);
 
 function buscarEnListas(entradas: [QueryKey, Pago[] | undefined][], id: string) {
   for (const [, pagos] of entradas) {
-    const pago = pagos?.find((p) => p.id === id);
-    if (pago) return pago;
+    if (Array.isArray(pagos)) {
+      const pago = pagos.find((p) => p.id === id);
+      if (pago) return pago;
+    }
   }
   return undefined;
 }
