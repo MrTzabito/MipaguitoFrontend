@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router";
-import { diasRestantes, InsigniaEstadoSuscripcion, HistorialSuscripciones, DialogoRenovarSuscripcion, useSuscripcionesDeNegocio } from "@/modulos/suscripciones";
-import { EstadoVacio, EstadoError, EncabezadoPagina, TituloSeccion, EsqueletoDato } from "@/compartido/componentes";
+import { diasRestantes, InsigniaEstadoSuscripcion, DialogoRenovarSuscripcion } from "@/modulos/suscripciones";
+import { EstadoVacio, EstadoError, EncabezadoPagina, EsqueletoDato } from "@/compartido/componentes";
 import { rutas } from "@/compartido/constantes/rutas";
 import { useAhora, useVolver } from "@/compartido/hooks";
 import { ErrorApi, mensajeDeError } from "@/compartido/lib/http";
@@ -31,7 +31,6 @@ function Detalle({ negocio: n, onVolver }: { negocio: ResumenNegocio; onVolver: 
   const navigate = useNavigate();
   const toast = useAviso();
   const ahora = useAhora(60_000);
-  const suscripciones = useSuscripcionesDeNegocio(n.id);
   const cambiarEstado = useCambiarEstadoNegocio();
   const [confirmar, setConfirmar] = useState(false);
   const [renovar, setRenovar] = useState(false);
@@ -103,16 +102,6 @@ function Detalle({ negocio: n, onVolver }: { negocio: ResumenNegocio; onVolver: 
             <p className="text-muted">Sin suscripción.</p>
           )}
         </Tarjeta>
-      </div>
-      <div className="flex flex-col gap-3">
-        <TituloSeccion>Historial de suscripciones</TituloSeccion>
-        {suscripciones.isError ? (
-          <EstadoError error={suscripciones.error} onRetry={() => void suscripciones.refetch()} />
-        ) : suscripciones.resumen ? (
-          <HistorialSuscripciones historial={suscripciones.resumen.historial} ahora={ahora} mostrarRegistro />
-        ) : (
-          <EsqueletoDato className="h-[200px]" />
-        )}
       </div>
       <DialogoConfirmacion
         open={confirmar}
